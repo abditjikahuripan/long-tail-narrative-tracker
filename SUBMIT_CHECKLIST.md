@@ -30,6 +30,11 @@ https://github.com/abditjikahuripan/long-tail-narrative-tracker
 ```
 https://raw.githubusercontent.com/abditjikahuripan/long-tail-narrative-tracker/main/narrative-rotation-tracker-demo.mp4
 ```
+Note: the listing asks for YouTube / Loom / X. The raw-GitHub-MP4 link above is the
+fallback that worked for the sibling AI Agents submission (accepted 8 Dec 2026).
+If Bos has time before the deadline, uploading the same mp4 to YouTube (unlisted)
+and pasting that link instead is strictly better — the file is in the repo at
+`narrative-rotation-tracker-demo.mp4`.
 
 ### Live app / demo link
 No public host — the app runs locally from the README. Paste the repo link again,
