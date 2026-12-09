@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Narrative Rotation Tracker — Solana Narrative Analytics</title>
+<meta name="description" content="Which Solana narratives are gaining market share week on week — and which are bleeding it? Data by CoinGecko API.">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">NR</div>
+    <div>
+      <h1>Narrative Rotation Tracker</h1>
+      <p class="tagline">Which Solana narratives are gaining market share week on week — and which are bleeding it?</p>
+    </div>
+  </div>
+  <div class="top-meta">
+    <span id="modeBadge" class="badge badge-checking">checking&hellip;</span>
+    <span id="updatedAt" class="updated">Data updated &mdash;</span>
+    <button id="refreshBtn" type="button" class="btn btn-refresh">Refresh</button>
+    <span class="attr">Data by <strong>CoinGecko API</strong></span>
+  </div>
+</header>
+
+<main>
+  <p class="disclaimer">Rotation scores &amp; momentum labels are our own computation, not CoinGecko data.
+    Research only &mdash; not financial advice.</p>
+
+  <div id="globalLine" class="global-line" aria-live="polite"></div>
+
+  <div id="loading" class="loading" role="status">
+    <div class="progress"><div class="bar"></div></div>
+    <p id="loadingText">Loading rotation data&hellip;</p>
+  </div>
+
+  <div id="errorBox" class="error-box hidden" role="alert"></div>
+
+  <div id="content" class="hidden">
+    <section id="shareSection" aria-labelledby="shareHeading">
+      <div class="section-head">
+        <h2 id="shareHeading">1 &middot; Narrative share of tracked narratives</h2>
+        <span class="src">Source: <code>GET /coins/categories?order=market_cap_desc</code></span>
+      </div>
+      <p class="section-sub">Share = narrative market cap / sum of the 8 tracked narratives. Dark bar: share now.
+        Light bar: estimated share 7 days ago. Sorted by share now, highest first.</p>
+      <div id="shareChart" class="share-chart"></div>
+      <p class="section-sub estimate-note">7d share change is an estimate from per-coin 7d price moves (top 20 coins).</p>
+    </section>
+
+    <section id="tableSection" aria-labelledby="tableHeading">
+      <div class="section-head">
+        <h2 id="tableHeading">2 &middot; Rotation table</h2>
+        <span class="src">Sources: <code>/coins/categories</code> &middot; <code>/coins/markets?category={id}</code></span>
+      </div>
+      <p class="section-sub">Share of tracked narratives, week-on-week change in percentage points (pp).
+        7d share change is an estimate from per-coin 7d price moves (top 20 coins).</p>
+      <div class="table-wrap">
+        <table id="rotationTable" class="rotation-table">
+          <thead>
+            <tr>
+              <th scope="col">Narrative</th>
+              <th scope="col" class="num">MCap</th>
+              <th scope="col" class="num">Share now</th>
+              <th scope="col" class="num">Share 7d (est)</th>
+              <th scope="col" class="num">&Delta; pp 7d</th>
+              <th scope="col" class="num">24h %</th>
+              <th scope="col" class="num">Solana overlap</th>
+              <th scope="col">Momentum</th>
+            </tr>
+          </thead>
+          <tbody id="rotationBody"></tbody>
+        </table>
+      </div>
+      <p id="excludedNote" class="muted small"></p>
+    </section>
+
+    <section id="moversSection" aria-labelledby="moversHeading">
+      <div class="section-head">
+        <h2 id="moversHeading">3 &middot; Top movers &mdash; Solana ecosystem (ex-stablecoins)</h2>
+        <span class="src">Source: <code>GET /coins/markets?category=solana-ecosystem</code></span>
+      </div>
+      <p class="section-sub">Ranked by absolute 7-day market-cap change. Stablecoins and wrapped/staked
+        assets are excluded. On-chain cards are available for the top 3 gainers and top 3 losers.</p>
+      <div class="movers-grid">
+        <div class="movers-col">
+          <h3 class="movers-title gainers">Top 5 gainers</h3>
+          <ol id="gainersList" class="movers-list"></ol>
+        </div>
+        <div class="movers-col">
+          <h3 class="movers-title losers">Top 5 losers</h3>
+          <ol id="losersList" class="movers-list"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="noteSection" aria-labelledby="noteHeading">
+      <div class="section-head">
+        <h2 id="noteHeading">4 &middot; Weekly note</h2>
+        <div class="note-actions">
+          <button id="copyNoteBtn" type="button" class="btn">Copy note</button>
+          <button id="downloadNoteBtn" type="button" class="btn">Download .md</button>
+        </div>
+      </div>
+      <p class="section-sub">Deterministic note built only from the numbers above. Every bullet is traceable
+        to a figure in the rotation data.</p>
+      <article id="noteBody" class="note-body"></article>
+      <p id="copyStatus" class="muted small" role="status"></p>
+    </section>
+
+    <section id="methodSection" aria-labelledby="methodHeading">
+      <div class="section-head">
+        <h2 id="methodHeading">5 &middot; Methodology &amp; sources</h2>
+      </div>
+      <h3>How the 7-day estimate works</h3>
+      <p>For each narrative we take its top 20 coins by market cap. For each coin, the estimated
+        market cap 7 days ago is <code>market_cap_now / (1 + pct_7d / 100)</code>. Coins with no
+        7-day price change are excluded from the estimate (count shown per narrative). Summing the
+        estimates gives each narrative&rsquo;s estimated cap 7 days ago; the universe 7 days ago is the
+        sum of the 8 estimates. <code>share_7d_est</code> is the estimated share 7 days ago, and the
+        7-day share change is <code>share_now &minus; share_7d_est</code> in percentage points.</p>
+      <p>Momentum labels are our own computation: <strong>+0.50 pp or more &rarr; ROTATING IN</strong>,
+        <strong>&minus;0.50 pp or less &rarr; ROTATING OUT</strong>, otherwise <strong>STABLE</strong>.
+        A narrative with a 24h market-cap move of &ge;20% is flagged as an anomaly &mdash; likely a
+        reclassification or new listing, not organic price movement. Treat with caution.</p>
+      <p id="methodologyText" class="muted"></p>
+
+      <h3>Sources</h3>
+      <ul id="sourcesList" class="sources"></ul>
+
+      <h3>Unavailable data</h3>
+      <div id="unavailableBox"></div>
+
+      <p class="attribution">Data by <a href="https://www.coingecko.com/en/api" rel="noopener">CoinGecko API</a>.
+        See the <a href="https://www.coingecko.com/en/api/attribution" rel="noopener">CoinGecko attribution guide</a>.
+        Rotation scores, momentum labels and the weekly note are computed by Narrative Rotation Tracker,
+        not CoinGecko.</p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <p>Data by <strong>CoinGecko API</strong> &middot; On-chain checks via the public Solana RPC &middot;
+    Rotation scores, momentum labels and the weekly note are our own computation, not CoinGecko data.</p>
+  <p>Built for the Long Tail hackathon (CoinGecko API &times; Solana, Superteam Earn), 1&ndash;15 Dec 2026.
+    Demo mode needs no API key; set <code>COINGECKO_API_KEY</code> to unlock key-gated endpoints
+    (GT Score, top holders, pool OHLCV).</p>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>
