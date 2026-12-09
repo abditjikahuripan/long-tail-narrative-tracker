@@ -191,6 +191,7 @@ const STABLE_DENYLIST = new Set([
   'ethena-usde', 'wrapped-bitcoin', 'wrapped-steth', 'wrapped-solana',
   'lido-staked-sol', 'jito-staked-sol', 'marinade-staked-sol',
   'binance-staked-sol', 'ondo-us-dollar-yield', 'open-usd',
+  'hashnote-usyc', 'ethena-staked-usde',
 ]);
 
 const ANOMALY_THRESHOLD_PCT = 20;
