@@ -128,6 +128,9 @@ not financial advice. Research only.
 Built from scratch 9 December 2026 for this hackathon. Not a reskin of any Builder
 Kit recipe. The dashboard design and the rotation methodology (share-of-tracked-
 narratives, estimated 7-day share, Solana overlap, deterministic note) are original.
+Honest note: the *concept* follows the Analytics listing's own suggested starter
+idea #2 ("Narrative rotation tracker") — the execution, methodology and code are
+ours; the idea prompt came from the listing itself.
 
 ## License
 

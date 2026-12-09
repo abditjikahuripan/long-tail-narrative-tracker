@@ -190,7 +190,7 @@ const STABLE_DENYLIST = new Set([
   'tether', 'usd-coin', 'usds', 'dai', 'first-digital-usd', 'paypal-usd',
   'ethena-usde', 'wrapped-bitcoin', 'wrapped-steth', 'wrapped-solana',
   'lido-staked-sol', 'jito-staked-sol', 'marinade-staked-sol',
-  'binance-staked-sol',
+  'binance-staked-sol', 'ondo-us-dollar-yield', 'open-usd',
 ]);
 
 const ANOMALY_THRESHOLD_PCT = 20;
