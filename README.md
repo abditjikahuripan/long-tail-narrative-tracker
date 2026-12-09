@@ -67,7 +67,10 @@ it as unavailable with a reason — numbers are never fabricated.
 ## How Solana is used
 
 - **Solana ecosystem universe:** top movers are drawn from the `solana-ecosystem`
-  category (stablecoins and wrapped/staked assets excluded by an explicit denylist).
+  category. Stablecoins and wrapped/staked assets are excluded by an explicit
+  denylist, plus a general dollar-pegged rule: any coin trading within 2% of
+  $1.00 with a near-flat 7-day move (< 1%) is treated as a pegged dollar, not a
+  mover — so new stable variants are caught even before they reach the denylist.
 - **Onchain enrichment (Pro mode):** for the top 3 gainers and top 3 losers, the Solana
   mint address is resolved and enriched with CoinGecko onchain data — GT Score, top
   pool (name, reserve, 24h volume), 7-day pool change, top-10 holder share.

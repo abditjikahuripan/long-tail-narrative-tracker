@@ -348,6 +348,13 @@ async function buildRotation() {
   const moverRows = [];
   for (const r of solanaTop100.slice(0, 50)) {
     if (STABLE_DENYLIST.has(r.id)) continue;
+    // Dollar-pegged rule (general, not id-based): a coin trading within 2% of
+    // $1.00 with a near-flat 7d move is a pegged/yield-bearing dollar, not a
+    // mover — catches new stable variants the denylist has not seen yet.
+    const price = num(r.current_price);
+    const pct7dRaw = num(r.price_change_percentage_7d_in_currency);
+    if (price != null && pct7dRaw != null && price >= 0.98 && price <= 1.02
+      && Math.abs(pct7dRaw) < 1.0) continue;
     const mcap = num(r.market_cap);
     const pct7d = num(r.price_change_percentage_7d_in_currency);
     if (mcap == null || pct7d == null || pct7d <= -100) continue;
